@@ -32,3 +32,40 @@ func TestValidatePage(t *testing.T) {
 		t.Fatal("expected count validation error")
 	}
 }
+
+func TestCheckedIntegerArguments(t *testing.T) {
+	if _, err := checkedUint8("market", 256); err == nil {
+		t.Fatal("expected uint8 range error")
+	}
+	if _, err := checkedUint16("start", -1); err == nil {
+		t.Fatal("expected uint16 range error")
+	}
+	if _, err := checkedUint32("date", 1<<32); err == nil {
+		t.Fatal("expected uint32 range error")
+	}
+	if _, _, err := checkedPage(0, 1801, 1800); err == nil {
+		t.Fatal("expected page size error")
+	}
+}
+
+func TestParseSince(t *testing.T) {
+	for _, value := range []string{"2026-07-22", "20260722", "2026-07-22T15:00:00"} {
+		if _, err := parseSince(value); err != nil {
+			t.Fatalf("parseSince(%q): %v", value, err)
+		}
+	}
+	if _, err := parseSince("22/07/2026"); err == nil {
+		t.Fatal("expected date format error")
+	}
+}
+
+func TestTrimKlines(t *testing.T) {
+	response := &protocol.KlineResp{List: protocol.Klines{
+		{Time: time.Date(2026, 7, 1, 15, 0, 0, 0, time.Local)},
+		{Time: time.Date(2026, 7, 2, 15, 0, 0, 0, time.Local)},
+	}}
+	trimKlines(response, time.Date(2026, 7, 2, 0, 0, 0, 0, time.Local))
+	if response.Count != 1 || len(response.List) != 1 || response.List[0].Time.Day() != 2 {
+		t.Fatalf("unexpected filtered response: %#v", response)
+	}
+}

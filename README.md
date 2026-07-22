@@ -137,17 +137,200 @@ finally:
         client.close()
 ```
 
-## API 一览
+## API 参考
 
-| API | 说明 |
+### 返回值约定
+
+- 实时行情返回 `Quote` 对象序列。
+- K 线返回 `KlinePage`，使用 `page.count` 和 `page.list` 读取。
+- 其他结构化数据返回 Python 原生 `dict` 或 `list`，字段名统一为
+  `snake_case`，不需要处理 Go 类型。
+- 原始文件接口返回 `bytes`。
+- 所有网络错误、协议错误和参数错误均抛出 `RuntimeError`。
+
+### 常量
+
+交易所：`api.EXCHANGE_SZ`、`api.EXCHANGE_SH`、`api.EXCHANGE_BJ`。
+
+K 线周期：`api.KLINE_MINUTE`、`api.KLINE_5_MINUTE`、
+`api.KLINE_15_MINUTE`、`api.KLINE_30_MINUTE`、`api.KLINE_60_MINUTE`、
+`api.KLINE_DAY`、`api.KLINE_WEEK`、`api.KLINE_MONTH`、
+`api.KLINE_QUARTER`、`api.KLINE_YEAR`。另有兼容周期
+`api.KLINE_DAY_ALT` 和 `api.KLINE_MINUTE_ALT`。
+
+板块文件：`api.BLOCK_INDEX`、`api.BLOCK_CONCEPT`、`api.BLOCK_STYLE`、
+`api.BLOCK_INDUSTRY`。
+
+### 连接与配置
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `api.dial(address, timeout_ms, redial)` | `Client` | 连接标准行情服务器，地址留空时自动选择节点 |
+| `api.dial_ex_hq(address, timeout_ms, redial)` | `Client` | 连接扩展行情服务器，用于期货、期权、港股、外汇和全球指数 |
+| `client.set_timeout(timeout_ms)` | `None` | 修改请求超时时间 |
+| `client.close()` | `None` | 关闭连接，可重复调用 |
+
+### 证券代码与实时行情
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.get_count(exchange)` | `dict` | 获取交易所证券数量 |
+| `client.get_code(exchange, start)` | `dict` | 分页获取证券代码和名称，每页固定最多 1000 条 |
+| `client.get_code_all(exchange)` | `dict` | 获取交易所全部证券信息 |
+| `client.get_stock_code_all()` | `list[str]` | 获取全部股票代码 |
+| `client.get_etf_code_all()` | `list[str]` | 获取全部 ETF 代码 |
+| `client.get_index_code_all()` | `list[str]` | 获取全部指数代码 |
+| `client.get_quote(codes)` | `Quote` 序列 | 批量获取五档实时行情，支持字符串或字符串序列 |
+| `client.get_call_auction(code)` | `dict` | 获取集合竞价数据 |
+
+### 个股 K 线
+
+通用接口：
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.get_kline(category, code, start, count)` | `KlinePage` | 分页获取指定周期 K 线，单次最多 800 条 |
+| `client.get_kline_all(category, code)` | `KlinePage` | 获取指定周期全部可用 K 线 |
+| `client.get_kline_until(category, code, since)` | `KlinePage` | 获取到指定起始时间，`since` 支持 `YYYY-MM-DD`、`YYYYMMDD` 或 ISO 时间 |
+
+分页快捷方法：
+
+| API | 周期 |
 | --- | --- |
-| `api.dial(address, timeout_ms, redial)` | 连接行情服务器；地址留空时自动选择节点 |
-| `client.get_quote(codes)` | 批量获取实时行情 |
-| `client.get_kline(category, code, start, count)` | 分页获取个股 K 线 |
-| `client.get_kline_all(category, code)` | 获取全部可用个股 K 线 |
-| `client.get_index(category, code, start, count)` | 分页获取指数 K 线 |
-| `client.get_index_all(category, code)` | 获取全部可用指数 K 线 |
-| `client.close()` | 关闭连接，可重复调用 |
+| `client.get_kline_minute(code, start, count)` | 1 分钟 |
+| `client.get_kline_5_minute(code, start, count)` | 5 分钟 |
+| `client.get_kline_15_minute(code, start, count)` | 15 分钟 |
+| `client.get_kline_30_minute(code, start, count)` | 30 分钟 |
+| `client.get_kline_60_minute(code, start, count)` | 60 分钟 |
+| `client.get_kline_hour(code, start, count)` | 60 分钟别名 |
+| `client.get_kline_day(code, start, count)` | 日线 |
+| `client.get_kline_week(code, start, count)` | 周线 |
+| `client.get_kline_month(code, start, count)` | 月线 |
+| `client.get_kline_quarter(code, start, count)` | 季线 |
+| `client.get_kline_year(code, start, count)` | 年线 |
+
+全部数据快捷方法：
+
+| API | 周期 |
+| --- | --- |
+| `client.get_kline_minute_all(code)` | 1 分钟 |
+| `client.get_kline_5_minute_all(code)` | 5 分钟 |
+| `client.get_kline_15_minute_all(code)` | 15 分钟 |
+| `client.get_kline_30_minute_all(code)` | 30 分钟 |
+| `client.get_kline_60_minute_all(code)` | 60 分钟 |
+| `client.get_kline_hour_all(code)` | 60 分钟别名 |
+| `client.get_kline_day_all(code)` | 日线 |
+| `client.get_kline_week_all(code)` | 周线 |
+| `client.get_kline_month_all(code)` | 月线 |
+| `client.get_kline_quarter_all(code)` | 季线 |
+| `client.get_kline_year_all(code)` | 年线 |
+
+按时间获取快捷方法：
+
+| API | 周期 |
+| --- | --- |
+| `client.get_kline_minute_until(code, since)` | 1 分钟 |
+| `client.get_kline_minute241_until(code, since)` | 含 09:30 集合竞价的 241 分钟线 |
+| `client.get_kline_5_minute_until(code, since)` | 5 分钟 |
+| `client.get_kline_15_minute_until(code, since)` | 15 分钟 |
+| `client.get_kline_30_minute_until(code, since)` | 30 分钟 |
+| `client.get_kline_60_minute_until(code, since)` | 60 分钟 |
+| `client.get_kline_hour_until(code, since)` | 60 分钟别名 |
+| `client.get_kline_day_until(code, since)` | 日线 |
+| `client.get_kline_week_until(code, since)` | 周线 |
+| `client.get_kline_month_until(code, since)` | 月线 |
+| `client.get_kline_quarter_until(code, since)` | 季线 |
+| `client.get_kline_year_until(code, since)` | 年线 |
+
+### 指数 K 线
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.get_index(category, code, start, count)` | `KlinePage` | 分页获取指定周期指数 K 线 |
+| `client.get_index_all(category, code)` | `KlinePage` | 获取指定周期全部指数 K 线 |
+| `client.get_index_until(category, code, since)` | `KlinePage` | 获取到指定起始时间 |
+| `client.get_index_minute(code, start, count)` | `KlinePage` | 1 分钟指数 K 线 |
+| `client.get_index_5_minute(code, start, count)` | `KlinePage` | 5 分钟指数 K 线 |
+| `client.get_index_15_minute(code, start, count)` | `KlinePage` | 15 分钟指数 K 线 |
+| `client.get_index_30_minute(code, start, count)` | `KlinePage` | 30 分钟指数 K 线 |
+| `client.get_index_60_minute(code, start, count)` | `KlinePage` | 60 分钟指数 K 线 |
+| `client.get_index_day(code, start, count)` | `KlinePage` | 日线指数 K 线 |
+| `client.get_index_minute_all(code)` | `KlinePage` | 全部 1 分钟指数 K 线 |
+| `client.get_index_5_minute_all(code)` | `KlinePage` | 全部 5 分钟指数 K 线 |
+| `client.get_index_15_minute_all(code)` | `KlinePage` | 全部 15 分钟指数 K 线 |
+| `client.get_index_30_minute_all(code)` | `KlinePage` | 全部 30 分钟指数 K 线 |
+| `client.get_index_60_minute_all(code)` | `KlinePage` | 全部 60 分钟指数 K 线 |
+| `client.get_index_day_all(code)` | `KlinePage` | 全部日线指数 K 线 |
+| `client.get_index_week_all(code)` | `KlinePage` | 全部周线指数 K 线 |
+| `client.get_index_month_all(code)` | `KlinePage` | 全部月线指数 K 线 |
+| `client.get_index_quarter_all(code)` | `KlinePage` | 全部季线指数 K 线 |
+| `client.get_index_year_all(code)` | `KlinePage` | 全部年线指数 K 线 |
+| `client.get_index_day_until(code, since)` | `KlinePage` | 获取到指定起始时间的日线 |
+
+### 分时与逐笔成交
+
+日期参数使用 `YYYYMMDD`。
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.get_minute(code)` | `dict` | 获取当日分时数据 |
+| `client.get_history_minute(date, code)` | `dict` | 获取指定日期分时数据 |
+| `client.get_trade(code, start, count)` | `dict` | 分页获取当日逐笔成交，单次最多 1800 条 |
+| `client.get_minute_trade(code, start, count)` | `dict` | `get_trade` 的完整名称 |
+| `client.get_trade_all(code)` | `dict` | 获取当日全部逐笔成交 |
+| `client.get_minute_trade_all(code)` | `dict` | `get_trade_all` 的完整名称 |
+| `client.get_history_trade(date, code, start, count)` | `dict` | 分页获取历史逐笔成交，单次最多 2000 条 |
+| `client.get_history_minute_trade(date, code, start, count)` | `dict` | `get_history_trade` 的完整名称 |
+| `client.get_history_trade_day(date, code)` | `dict` | 获取指定日期全部逐笔成交 |
+| `client.get_history_minute_trade_day(date, code)` | `dict` | `get_history_trade_day` 的完整名称 |
+| `client.get_history_trade_full(code)` | `list[dict]` | 获取上市以来全部逐笔成交，数据量和请求次数很大 |
+| `client.get_history_trade_before(code, before)` | `list[dict]` | 获取指定日期之前的历史逐笔成交 |
+
+### 除权除息、F10 与财务
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.get_gbbq(code)` | `dict` | 获取单个证券除权除息数据 |
+| `client.get_gbbq_all()` | `dict` | 获取全部股票除权除息数据，请求次数很多 |
+| `client.get_company_category(exchange, code)` | `list[dict]` | 获取 F10 分类目录 |
+| `client.get_company_content(exchange, code, filename, start, length)` | `str` | 获取 F10 分类文本内容 |
+| `client.get_finance_info(exchange, code)` | `dict` | 获取财务和基本面信息 |
+
+### 板块与服务器文件
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.get_block_file_raw(file)` | `bytes` | 下载板块或配置文件原始内容 |
+| `client.get_block_data(file)` | `list[dict]` | 下载并解析板块成分 |
+| `client.get_block_data_with_index(file)` | `list[dict]` | 解析板块成分并回填板块指数代码 |
+| `client.get_report_file(file)` | `bytes` | 下载服务器报表文件 |
+| `client.get_zhb_files()` | `dict[str, bytes]` | 下载并解压板块配置总包 |
+| `client.get_tdx_zs()` | `list[dict]` | 获取板块名称与指数代码映射 |
+| `client.get_tdx_bk()` | `list[dict]` | 获取概念板块简称与全称 |
+| `client.get_tdx_stat()` | `list[dict]` | 获取全市场综合统计指标 |
+| `client.get_tdx_stat2()` | `list[dict]` | 获取资金流向与板块归属 |
+| `client.get_xgsg()` | `list[dict]` | 获取新股申购列表 |
+| `client.get_sp_block()` | `list[dict]` | 获取大型专业板块成分 |
+| `client.get_tdx_hy()` | `list[dict]` | 获取股票行业归属 |
+
+### 扩展行情
+
+以下方法必须使用 `api.dial_ex_hq()` 创建的客户端，适用于期货、期权、港股、
+外汇和全球指数。日期使用 `YYYYMMDD` 整数。
+
+| API | 返回值 | 说明 |
+| --- | --- | --- |
+| `client.ex_markets()` | `list[dict]` | 获取扩展市场代码表 |
+| `client.ex_count()` | `int` | 获取全部扩展品种数量 |
+| `client.ex_instruments(start, count)` | `list[dict]` | 分页获取扩展品种列表 |
+| `client.ex_quote(market, code)` | `dict` | 获取单品种五档行情 |
+| `client.ex_quote_list(market, category, start, count)` | `list[dict]` | 获取批量行情，`category=2` 为港股、`3` 为期货 |
+| `client.ex_bars(category, market, code, start, count)` | `list[dict]` | 获取扩展品种 K 线 |
+| `client.ex_minute(market, code)` | `list[dict]` | 获取当日分时 |
+| `client.ex_hist_minute(market, code, date)` | `list[dict]` | 获取历史分时 |
+| `client.ex_trade(market, code, start, count)` | `list[dict]` | 获取当日分笔成交 |
+| `client.ex_hist_trade(market, code, date, start, count)` | `list[dict]` | 获取历史分笔成交 |
+| `client.ex_bars_range(market, code, date, date2)` | `list[dict]` | 获取日期区间内的历史 K 线 |
 
 ## 实现说明
 

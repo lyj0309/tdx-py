@@ -53,7 +53,7 @@ func (c *Client) Close() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.inner != nil {
-		c.inner.Close()
+		c.inner.CloseAll()
 		c.inner = nil
 	}
 }
@@ -128,6 +128,56 @@ func (c *Client) GetKlineAll(category int, code string) (*KlinePage, error) {
 	return newKlinePage(resp), nil
 }
 
+// GetKlineUntil returns stock K-line data back to the specified inclusive time.
+func (c *Client) GetKlineUntil(category int, code string, since string) (*KlinePage, error) {
+	if err := validateCategoryAndCode(category, code); err != nil {
+		return nil, err
+	}
+	cutoff, err := parseSince(since)
+	if err != nil {
+		return nil, err
+	}
+	inner, unlock, err := c.connection()
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+
+	resp, err := inner.GetKlineUntil(uint8(category), code, func(k *protocol.Kline) bool {
+		return !cutoff.IsZero() && k.Time.Before(cutoff)
+	})
+	if err != nil {
+		return nil, err
+	}
+	trimKlines(resp, cutoff)
+	return newKlinePage(resp), nil
+}
+
+// GetKlineMinute241Until is the 241-minute variant including the 09:30 auction bar.
+func (c *Client) GetKlineMinute241Until(code string, since string) (*KlinePage, error) {
+	if code == "" {
+		return nil, errors.New("code must not be empty")
+	}
+	cutoff, err := parseSince(since)
+	if err != nil {
+		return nil, err
+	}
+	inner, unlock, err := c.connection()
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+
+	resp, err := inner.GetKlineMinute241Until(code, func(k *protocol.Kline) bool {
+		return !cutoff.IsZero() && k.Time.Before(cutoff)
+	})
+	if err != nil {
+		return nil, err
+	}
+	trimKlines(resp, cutoff)
+	return newKlinePage(resp), nil
+}
+
 // GetIndex returns one page of index K-line data.
 func (c *Client) GetIndex(category int, code string, start int, count int) (*KlinePage, error) {
 	if err := validatePage(category, code, start, count); err != nil {
@@ -164,6 +214,31 @@ func (c *Client) GetIndexAll(category int, code string) (*KlinePage, error) {
 	return newKlinePage(resp), nil
 }
 
+// GetIndexUntil returns index K-line data back to the specified inclusive time.
+func (c *Client) GetIndexUntil(category int, code string, since string) (*KlinePage, error) {
+	if err := validateCategoryAndCode(category, code); err != nil {
+		return nil, err
+	}
+	cutoff, err := parseSince(since)
+	if err != nil {
+		return nil, err
+	}
+	inner, unlock, err := c.connection()
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+
+	resp, err := inner.GetIndexUntil(uint8(category), code, func(k *protocol.Kline) bool {
+		return !cutoff.IsZero() && k.Time.Before(cutoff)
+	})
+	if err != nil {
+		return nil, err
+	}
+	trimKlines(resp, cutoff)
+	return newKlinePage(resp), nil
+}
+
 func validatePage(category int, code string, start int, count int) error {
 	if err := validateCategoryAndCode(category, code); err != nil {
 		return err
@@ -185,4 +260,30 @@ func validateCategoryAndCode(category int, code string) error {
 		return errors.New("code must not be empty")
 	}
 	return nil
+}
+
+func parseSince(value string) (time.Time, error) {
+	if value == "" {
+		return time.Time{}, nil
+	}
+	for _, layout := range []string{"2006-01-02T15:04:05", "2006-01-02", "20060102"} {
+		if parsed, err := time.ParseInLocation(layout, value, time.Local); err == nil {
+			return parsed, nil
+		}
+	}
+	return time.Time{}, errors.New("since must use YYYY-MM-DD, YYYYMMDD, or YYYY-MM-DDTHH:MM:SS")
+}
+
+func trimKlines(response *protocol.KlineResp, cutoff time.Time) {
+	if response == nil || cutoff.IsZero() {
+		return
+	}
+	filtered := response.List[:0]
+	for _, item := range response.List {
+		if !item.Time.Before(cutoff) {
+			filtered = append(filtered, item)
+		}
+	}
+	response.List = filtered
+	response.Count = uint16(len(filtered))
 }

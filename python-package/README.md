@@ -35,23 +35,25 @@ finally:
 证券代码需要市场前缀，例如 `sz000001`、`sh600519`。价格字段使用整数保存，单位为
 人民币千分之一元，除以 `1000` 即可得到以元为单位的价格。
 
-## 常用接口
+## 功能范围
 
-| API | 说明 |
+| 模块 | 主要接口 |
 | --- | --- |
-| `api.dial(address, timeout_ms, redial)` | 连接行情服务器；地址留空时自动选择节点 |
-| `client.get_quote(codes)` | 批量获取实时行情 |
-| `client.get_kline(category, code, start, count)` | 分页获取个股 K 线，单次最多 800 条 |
-| `client.get_kline_all(category, code)` | 获取全部可用个股 K 线 |
-| `client.get_index(category, code, start, count)` | 分页获取指数 K 线 |
-| `client.get_index_all(category, code)` | 获取全部可用指数 K 线 |
-| `client.close()` | 关闭连接 |
+| 连接 | `dial`、`dial_ex_hq`、`set_timeout`、`close` |
+| 证券与行情 | `get_count`、`get_code`、`get_code_all`、`get_quote`、`get_call_auction` |
+| K 线 | `get_kline*`、`get_index*`，包含全部周期的分页、全量和按时间接口 |
+| 分时成交 | `get_minute*`、`get_trade*`、`get_history_trade*` |
+| 资料数据 | `get_gbbq*`、`get_company*`、`get_finance_info` |
+| 板块文件 | `get_block*`、`get_tdx_*`、`get_sp_block`、`get_xgsg` |
+| 扩展行情 | `ex_markets`、`ex_quote*`、`ex_bars*`、`ex_minute*`、`ex_trade*` |
 
 K 线周期常用值：`0` 为 5 分钟、`1` 为 15 分钟、`2` 为 30 分钟、`3` 为
 60 分钟、`5` 为周线、`6` 为月线、`7` 为 1 分钟、`9` 为日线、`10` 为季线、
 `11` 为年线。
 
-连接失败、参数错误或请求失败时会抛出 `RuntimeError`。完整用法和字段说明请查看
+结构化结果直接返回 Python `dict/list`，字段名为 `snake_case`；K 线返回
+`KlinePage`，原始文件返回 `bytes`。连接失败、参数错误或请求失败时会抛出
+`RuntimeError`。全部公开方法、参数、返回值和示例请查看
 [GitHub README](https://github.com/lyj0309/tdx-py#readme)。
 
 底层协议实现复用 [`injoyai/tdx`](https://github.com/injoyai/tdx)。
