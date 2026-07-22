@@ -8,6 +8,10 @@ GOPY=${GOPY:-gopy}
 VERSION=${VERSION:-0.1.0}
 NATIVE_DIR="$OUTPUT_DIR/tdx_py"
 
+# gopy forwards the selected interpreter's trusted LDSHARED flags into cgo.
+# Go rejects these two complete argument shapes unless explicitly allowed.
+export CGO_LDFLAGS_ALLOW=${CGO_LDFLAGS_ALLOW:-'^(-Wl,.*|-fwrapv)$'}
+
 command -v go >/dev/null
 command -v "$GOPY" >/dev/null
 "$PYTHON" -c 'import pybindgen'
