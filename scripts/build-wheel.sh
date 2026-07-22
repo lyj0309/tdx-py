@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+OUTPUT_DIR=${OUTPUT_DIR:-"$ROOT_DIR/build/package"}
+PYTHON=${PYTHON:-python3}
+GOPY=${GOPY:-gopy}
+VERSION=${VERSION:-0.1.0}
+NATIVE_DIR="$OUTPUT_DIR/tdx_py"
+
+command -v go >/dev/null
+command -v "$GOPY" >/dev/null
+"$PYTHON" -c 'import pybindgen'
+mkdir -p "$NATIVE_DIR"
+
+# The generated cgo bridge is its own module. It references this repository
+# locally, while this repository references github.com/injoyai/tdx normally.
+(
+  cd "$NATIVE_DIR"
+  if [[ ! -f go.mod ]]; then
+    go mod init github.com/lyj0309/tdx-py-bindings
+  fi
+  go mod edit -go=1.23
+  go mod edit -require=github.com/go-python/gopy@v0.4.10
+  go mod edit -require=github.com/lyj0309/tdx-py@v0.0.0
+  go mod edit -replace="github.com/lyj0309/tdx-py=$ROOT_DIR"
+)
+
+cd "$ROOT_DIR"
+"$GOPY" pkg \
+  -output "$OUTPUT_DIR" \
+  -vm "$PYTHON" \
+  -name tdx_py \
+  -dynamic-link \
+  -rename \
+  -version "$VERSION" \
+  -author lyj0309 \
+  -url https://github.com/lyj0309/tdx-py \
+  -desc "Python bindings for injoyai/tdx" \
+  github.com/lyj0309/tdx-py/api
+
+cp "$ROOT_DIR/python-package/README.md" "$OUTPUT_DIR/README.md"
+cp "$ROOT_DIR/python-package/setup.py" "$OUTPUT_DIR/setup.py"
+cp "$ROOT_DIR/python-package/__init__.py" "$OUTPUT_DIR/tdx_py/__init__.py"
+
+(
+  cd "$OUTPUT_DIR"
+  export TDX_PY_VERSION="$VERSION"
+  "$PYTHON" setup.py bdist_wheel
+)

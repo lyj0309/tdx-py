@@ -1,0 +1,6 @@
+auditwheel==6.7.0
+patchelf
+pybindgen==0.22.1
+setuptools
+twine==6.2.0
+wheel
