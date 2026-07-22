@@ -3,7 +3,7 @@ import json
 import re
 from collections.abc import Iterable
 
-from . import api, go
+from . import api, go, models
 
 
 _generated_get_quote = api.Client.get_quote
@@ -20,62 +20,59 @@ def _get_quote(client: api.Client, codes: Iterable[str]):
 api.Client.get_quote = _get_quote
 
 
-_json_methods = (
-    "get_count",
-    "get_code",
-    "get_code_all",
-    "get_stock_code_all",
-    "get_etf_code_all",
-    "get_index_code_all",
-    "get_call_auction",
-    "get_gbbq",
-    "get_gbbq_all",
-    "get_company_category",
-    "get_company_content",
-    "get_finance_info",
-    "get_block_file_raw",
-    "get_block_data",
-    "get_report_file",
-    "get_zhb_files",
-    "get_tdx_zs",
-    "get_tdx_bk",
-    "get_block_data_with_index",
-    "get_tdx_stat",
-    "get_tdx_stat2",
-    "get_xgsg",
-    "get_sp_block",
-    "get_tdx_hy",
-    "get_minute",
-    "get_history_minute",
-    "get_trade",
-    "get_minute_trade",
-    "get_trade_all",
-    "get_minute_trade_all",
-    "get_history_trade",
-    "get_history_minute_trade",
-    "get_history_trade_day",
-    "get_history_minute_trade_day",
-    "get_history_trade_full",
-    "get_history_trade_before",
-    "ex_markets",
-    "ex_count",
-    "ex_instruments",
-    "ex_quote",
-    "ex_quote_list",
-    "ex_bars",
-    "ex_minute",
-    "ex_hist_minute",
-    "ex_trade",
-    "ex_hist_trade",
-    "ex_bars_range",
-)
+_typed_methods = {
+    "get_count": models.Count,
+    "get_code": models.CodePage,
+    "get_code_all": models.CodePage,
+    "get_stock_code_all": list[str],
+    "get_etf_code_all": list[str],
+    "get_index_code_all": list[str],
+    "get_call_auction": models.CallAuctionPage,
+    "get_gbbq": models.GbbqPage,
+    "get_company_category": list[models.CompanyCategory],
+    "get_company_content": str,
+    "get_finance_info": models.FinanceInfo,
+    "get_block_data": list[models.Block],
+    "get_block_data_with_index": list[models.Block],
+    "get_tdx_zs": list[models.TdxZs],
+    "get_tdx_bk": list[models.TdxBk],
+    "get_tdx_stat": list[models.TdxStat],
+    "get_tdx_stat2": list[models.TdxStat2],
+    "get_xgsg": list[models.TdxXgsg],
+    "get_sp_block": list[models.SpBlock],
+    "get_tdx_hy": list[models.TdxHy],
+    "get_minute": models.MinutePage,
+    "get_history_minute": models.MinutePage,
+    "get_trade": models.TradePage,
+    "get_minute_trade": models.TradePage,
+    "get_trade_all": models.TradePage,
+    "get_minute_trade_all": models.TradePage,
+    "get_history_trade": models.TradePage,
+    "get_history_minute_trade": models.TradePage,
+    "get_history_trade_day": models.TradePage,
+    "get_history_minute_trade_day": models.TradePage,
+    "get_history_trade_full": list[models.Trade],
+    "get_history_trade_before": list[models.Trade],
+    "ex_markets": list[models.ExMarket],
+    "ex_count": int,
+    "ex_instruments": list[models.ExInstrument],
+    "ex_quote": models.ExQuote,
+    "ex_quote_list": list[models.ExQuoteListItem],
+    "ex_bars": list[models.ExKline],
+    "ex_minute": list[models.ExMinuteTick],
+    "ex_hist_minute": list[models.ExMinuteTick],
+    "ex_trade": list[models.ExTradeTick],
+    "ex_hist_trade": list[models.ExTradeTick],
+    "ex_bars_range": list[models.ExRangeKline],
+}
 
 
-def _install_json_method(name: str) -> None:
+def _install_typed_method(name: str, result_type) -> None:
     generated = getattr(api.Client, name)
 
     def method(client, *args):
-        return _python_value(json.loads(generated(client, *args)))
+        value = _python_value(json.loads(generated(client, *args)))
+        return models.convert(value, result_type)
 
     method.__name__ = name
     method.__doc__ = generated.__doc__
@@ -95,13 +92,14 @@ def _python_value(value):
     return value
 
 
-for _method_name in _json_methods:
-    _install_json_method(_method_name)
+for _method_name, _result_type in _typed_methods.items():
+    _install_typed_method(_method_name, _result_type)
 
 
-_get_block_file_raw = api.Client.get_block_file_raw
-_get_report_file = api.Client.get_report_file
-_get_zhb_files = api.Client.get_zhb_files
+_generated_get_gbbq_all = api.Client.get_gbbq_all
+_generated_get_block_file_raw = api.Client.get_block_file_raw
+_generated_get_report_file = api.Client.get_report_file
+_generated_get_zhb_files = api.Client.get_zhb_files
 
 
 def _decode_bytes(value: str) -> bytes:
@@ -109,17 +107,24 @@ def _decode_bytes(value: str) -> bytes:
 
 
 def _block_file_raw(client, file: str) -> bytes:
-    return _decode_bytes(_get_block_file_raw(client, file))
+    return _decode_bytes(json.loads(_generated_get_block_file_raw(client, file)))
 
 
 def _report_file(client, file: str) -> bytes:
-    return _decode_bytes(_get_report_file(client, file))
+    return _decode_bytes(json.loads(_generated_get_report_file(client, file)))
 
 
-def _zhb_files(client) -> dict[str, bytes]:
-    return {name: _decode_bytes(data) for name, data in _get_zhb_files(client).items()}
+def _gbbq_all(client) -> models.GbbqCollection:
+    value = _python_value(json.loads(_generated_get_gbbq_all(client)))
+    return models.GbbqCollection(models.convert(value, dict[str, list[models.Gbbq]]))
 
 
+def _zhb_files(client) -> models.ZHBFiles:
+    value = json.loads(_generated_get_zhb_files(client))
+    return models.ZHBFiles({name: _decode_bytes(data) for name, data in value.items()})
+
+
+api.Client.get_gbbq_all = _gbbq_all
 api.Client.get_block_file_raw = _block_file_raw
 api.Client.get_report_file = _report_file
 api.Client.get_zhb_files = _zhb_files
@@ -215,4 +220,15 @@ api.BLOCK_CONCEPT = "block_gn.dat"
 api.BLOCK_STYLE = "block_fg.dat"
 api.BLOCK_INDUSTRY = "block_hy.dat"
 
-__all__ = ["api"]
+for _model_name in (
+    "Count", "Code", "CodePage", "CallAuction", "CallAuctionPage",
+    "Gbbq", "GbbqPage", "GbbqCollection", "CompanyCategory", "FinanceInfo",
+    "Block", "ZHBFiles", "TdxZs", "TdxBk", "TdxStat", "TdxStat2",
+    "TdxXgsg", "SpBlock", "TdxHy", "MinutePoint", "MinutePage", "Trade",
+    "TradePage", "ExMarket", "ExInstrument", "ExQuote", "ExQuoteListItem",
+    "ExKline", "ExMinuteTick", "ExTradeTick", "ExRangeKline",
+):
+    setattr(api, _model_name, getattr(models, _model_name))
+
+
+__all__ = ["api", "models"]

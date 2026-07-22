@@ -1,4 +1,5 @@
 auditwheel==6.7.0
+mypy==1.17.1
 patchelf
 pybindgen==0.22.1
 setuptools

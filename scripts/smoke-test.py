@@ -1,4 +1,4 @@
-from tdx_py import api
+from tdx_py import api, models
 
 
 EXPECTED_METHODS = {
@@ -48,6 +48,15 @@ def main() -> None:
     assert api.EXCHANGE_SH == 1
     assert api.EXCHANGE_BJ == 2
     assert api.KLINE_DAY == 9
+    assert api.CodePage is models.CodePage
+    page = models.convert(
+        {"count": 1, "list": [{"code": "600519", "name": "贵州茅台"}]},
+        models.CodePage,
+    )
+    assert isinstance(page, models.CodePage)
+    assert isinstance(page.list[0], models.Code)
+    assert not isinstance(page, dict)
+    assert page.list[0].code == "600519"
 
     kline = api.Kline()
     kline.time = "2026-07-22T15:00:00"

@@ -46,6 +46,10 @@ cd "$ROOT_DIR"
 cp "$ROOT_DIR/python-package/README.md" "$OUTPUT_DIR/README.md"
 cp "$ROOT_DIR/python-package/setup.py" "$OUTPUT_DIR/setup.py"
 cp "$ROOT_DIR/python-package/__init__.py" "$OUTPUT_DIR/tdx_py/__init__.py"
+cp "$ROOT_DIR/python-package/__init__.pyi" "$OUTPUT_DIR/tdx_py/__init__.pyi"
+cp "$ROOT_DIR/python-package/models.py" "$OUTPUT_DIR/tdx_py/models.py"
+cp "$ROOT_DIR/python-package/api.pyi" "$OUTPUT_DIR/tdx_py/api.pyi"
+cp "$ROOT_DIR/python-package/py.typed" "$OUTPUT_DIR/tdx_py/py.typed"
 
 (
   cd "$OUTPUT_DIR"

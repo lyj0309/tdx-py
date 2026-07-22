@@ -39,3 +39,4 @@ jobs:
           python -m venv build/test-env
           build/test-env/bin/python -m pip install --no-index "${wheel[0]}"
           build/test-env/bin/python scripts/smoke-test.py
+          python -m mypy --strict --python-executable build/test-env/bin/python scripts/typecheck.py

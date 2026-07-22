@@ -33,5 +33,6 @@ setuptools.setup(
         "Operating System :: POSIX :: Linux",
     ],
     include_package_data=True,
+    package_data={"tdx_py": ["*.pyi", "py.typed"]},
     distclass=BinaryDistribution,
 )

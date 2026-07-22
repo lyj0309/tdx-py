@@ -143,8 +143,9 @@ finally:
 
 - 实时行情返回 `Quote` 对象序列。
 - K 线返回 `KlinePage`，使用 `page.count` 和 `page.list` 读取。
-- 其他结构化数据返回 Python 原生 `dict` 或 `list`，字段名统一为
-  `snake_case`，不需要处理 Go 类型。
+- 其他结构化数据返回带完整字段类型的 `dataclass` 模型，字段名统一为
+  `snake_case`。模型可通过 `tdx_py.models` 或 `api` 访问。
+- 包内附带 `py.typed` 和类型声明，IDE 与 mypy 可以直接检查参数、返回值和字段。
 - 原始文件接口返回 `bytes`。
 - 所有网络错误、协议错误和参数错误均抛出 `RuntimeError`。
 
@@ -174,14 +175,14 @@ K 线周期：`api.KLINE_MINUTE`、`api.KLINE_5_MINUTE`、
 
 | API | 返回值 | 说明 |
 | --- | --- | --- |
-| `client.get_count(exchange)` | `dict` | 获取交易所证券数量 |
-| `client.get_code(exchange, start)` | `dict` | 分页获取证券代码和名称，每页固定最多 1000 条 |
-| `client.get_code_all(exchange)` | `dict` | 获取交易所全部证券信息 |
+| `client.get_count(exchange)` | `Count` | 获取交易所证券数量 |
+| `client.get_code(exchange, start)` | `CodePage` | 分页获取证券代码和名称，每页固定最多 1000 条 |
+| `client.get_code_all(exchange)` | `CodePage` | 获取交易所全部证券信息 |
 | `client.get_stock_code_all()` | `list[str]` | 获取全部股票代码 |
 | `client.get_etf_code_all()` | `list[str]` | 获取全部 ETF 代码 |
 | `client.get_index_code_all()` | `list[str]` | 获取全部指数代码 |
 | `client.get_quote(codes)` | `Quote` 序列 | 批量获取五档实时行情，支持字符串或字符串序列 |
-| `client.get_call_auction(code)` | `dict` | 获取集合竞价数据 |
+| `client.get_call_auction(code)` | `CallAuctionPage` | 获取集合竞价数据 |
 
 ### 个股 K 线
 
@@ -273,45 +274,45 @@ K 线周期：`api.KLINE_MINUTE`、`api.KLINE_5_MINUTE`、
 
 | API | 返回值 | 说明 |
 | --- | --- | --- |
-| `client.get_minute(code)` | `dict` | 获取当日分时数据 |
-| `client.get_history_minute(date, code)` | `dict` | 获取指定日期分时数据 |
-| `client.get_trade(code, start, count)` | `dict` | 分页获取当日逐笔成交，单次最多 1800 条 |
-| `client.get_minute_trade(code, start, count)` | `dict` | `get_trade` 的完整名称 |
-| `client.get_trade_all(code)` | `dict` | 获取当日全部逐笔成交 |
-| `client.get_minute_trade_all(code)` | `dict` | `get_trade_all` 的完整名称 |
-| `client.get_history_trade(date, code, start, count)` | `dict` | 分页获取历史逐笔成交，单次最多 2000 条 |
-| `client.get_history_minute_trade(date, code, start, count)` | `dict` | `get_history_trade` 的完整名称 |
-| `client.get_history_trade_day(date, code)` | `dict` | 获取指定日期全部逐笔成交 |
-| `client.get_history_minute_trade_day(date, code)` | `dict` | `get_history_trade_day` 的完整名称 |
-| `client.get_history_trade_full(code)` | `list[dict]` | 获取上市以来全部逐笔成交，数据量和请求次数很大 |
-| `client.get_history_trade_before(code, before)` | `list[dict]` | 获取指定日期之前的历史逐笔成交 |
+| `client.get_minute(code)` | `MinutePage` | 获取当日分时数据 |
+| `client.get_history_minute(date, code)` | `MinutePage` | 获取指定日期分时数据 |
+| `client.get_trade(code, start, count)` | `TradePage` | 分页获取当日逐笔成交，单次最多 1800 条 |
+| `client.get_minute_trade(code, start, count)` | `TradePage` | `get_trade` 的完整名称 |
+| `client.get_trade_all(code)` | `TradePage` | 获取当日全部逐笔成交 |
+| `client.get_minute_trade_all(code)` | `TradePage` | `get_trade_all` 的完整名称 |
+| `client.get_history_trade(date, code, start, count)` | `TradePage` | 分页获取历史逐笔成交，单次最多 2000 条 |
+| `client.get_history_minute_trade(date, code, start, count)` | `TradePage` | `get_history_trade` 的完整名称 |
+| `client.get_history_trade_day(date, code)` | `TradePage` | 获取指定日期全部逐笔成交 |
+| `client.get_history_minute_trade_day(date, code)` | `TradePage` | `get_history_trade_day` 的完整名称 |
+| `client.get_history_trade_full(code)` | `list[Trade]` | 获取上市以来全部逐笔成交，数据量和请求次数很大 |
+| `client.get_history_trade_before(code, before)` | `list[Trade]` | 获取指定日期之前的历史逐笔成交 |
 
 ### 除权除息、F10 与财务
 
 | API | 返回值 | 说明 |
 | --- | --- | --- |
-| `client.get_gbbq(code)` | `dict` | 获取单个证券除权除息数据 |
-| `client.get_gbbq_all()` | `dict` | 获取全部股票除权除息数据，请求次数很多 |
-| `client.get_company_category(exchange, code)` | `list[dict]` | 获取 F10 分类目录 |
+| `client.get_gbbq(code)` | `GbbqPage` | 获取单个证券除权除息数据 |
+| `client.get_gbbq_all()` | `GbbqCollection` | 获取全部股票除权除息数据，请求次数很多 |
+| `client.get_company_category(exchange, code)` | `list[CompanyCategory]` | 获取 F10 分类目录 |
 | `client.get_company_content(exchange, code, filename, start, length)` | `str` | 获取 F10 分类文本内容 |
-| `client.get_finance_info(exchange, code)` | `dict` | 获取财务和基本面信息 |
+| `client.get_finance_info(exchange, code)` | `FinanceInfo` | 获取财务和基本面信息 |
 
 ### 板块与服务器文件
 
 | API | 返回值 | 说明 |
 | --- | --- | --- |
 | `client.get_block_file_raw(file)` | `bytes` | 下载板块或配置文件原始内容 |
-| `client.get_block_data(file)` | `list[dict]` | 下载并解析板块成分 |
-| `client.get_block_data_with_index(file)` | `list[dict]` | 解析板块成分并回填板块指数代码 |
+| `client.get_block_data(file)` | `list[Block]` | 下载并解析板块成分 |
+| `client.get_block_data_with_index(file)` | `list[Block]` | 解析板块成分并回填板块指数代码 |
 | `client.get_report_file(file)` | `bytes` | 下载服务器报表文件 |
-| `client.get_zhb_files()` | `dict[str, bytes]` | 下载并解压板块配置总包 |
-| `client.get_tdx_zs()` | `list[dict]` | 获取板块名称与指数代码映射 |
-| `client.get_tdx_bk()` | `list[dict]` | 获取概念板块简称与全称 |
-| `client.get_tdx_stat()` | `list[dict]` | 获取全市场综合统计指标 |
-| `client.get_tdx_stat2()` | `list[dict]` | 获取资金流向与板块归属 |
-| `client.get_xgsg()` | `list[dict]` | 获取新股申购列表 |
-| `client.get_sp_block()` | `list[dict]` | 获取大型专业板块成分 |
-| `client.get_tdx_hy()` | `list[dict]` | 获取股票行业归属 |
+| `client.get_zhb_files()` | `ZHBFiles` | 下载并解压板块配置总包 |
+| `client.get_tdx_zs()` | `list[TdxZs]` | 获取板块名称与指数代码映射 |
+| `client.get_tdx_bk()` | `list[TdxBk]` | 获取概念板块简称与全称 |
+| `client.get_tdx_stat()` | `list[TdxStat]` | 获取全市场综合统计指标 |
+| `client.get_tdx_stat2()` | `list[TdxStat2]` | 获取资金流向与板块归属 |
+| `client.get_xgsg()` | `list[TdxXgsg]` | 获取新股申购列表 |
+| `client.get_sp_block()` | `list[SpBlock]` | 获取大型专业板块成分 |
+| `client.get_tdx_hy()` | `list[TdxHy]` | 获取股票行业归属 |
 
 ### 扩展行情
 
@@ -320,17 +321,17 @@ K 线周期：`api.KLINE_MINUTE`、`api.KLINE_5_MINUTE`、
 
 | API | 返回值 | 说明 |
 | --- | --- | --- |
-| `client.ex_markets()` | `list[dict]` | 获取扩展市场代码表 |
+| `client.ex_markets()` | `list[ExMarket]` | 获取扩展市场代码表 |
 | `client.ex_count()` | `int` | 获取全部扩展品种数量 |
-| `client.ex_instruments(start, count)` | `list[dict]` | 分页获取扩展品种列表 |
-| `client.ex_quote(market, code)` | `dict` | 获取单品种五档行情 |
-| `client.ex_quote_list(market, category, start, count)` | `list[dict]` | 获取批量行情，`category=2` 为港股、`3` 为期货 |
-| `client.ex_bars(category, market, code, start, count)` | `list[dict]` | 获取扩展品种 K 线 |
-| `client.ex_minute(market, code)` | `list[dict]` | 获取当日分时 |
-| `client.ex_hist_minute(market, code, date)` | `list[dict]` | 获取历史分时 |
-| `client.ex_trade(market, code, start, count)` | `list[dict]` | 获取当日分笔成交 |
-| `client.ex_hist_trade(market, code, date, start, count)` | `list[dict]` | 获取历史分笔成交 |
-| `client.ex_bars_range(market, code, date, date2)` | `list[dict]` | 获取日期区间内的历史 K 线 |
+| `client.ex_instruments(start, count)` | `list[ExInstrument]` | 分页获取扩展品种列表 |
+| `client.ex_quote(market, code)` | `ExQuote` | 获取单品种五档行情 |
+| `client.ex_quote_list(market, category, start, count)` | `list[ExQuoteListItem]` | 获取批量行情，`category=2` 为港股、`3` 为期货 |
+| `client.ex_bars(category, market, code, start, count)` | `list[ExKline]` | 获取扩展品种 K 线 |
+| `client.ex_minute(market, code)` | `list[ExMinuteTick]` | 获取当日分时 |
+| `client.ex_hist_minute(market, code, date)` | `list[ExMinuteTick]` | 获取历史分时 |
+| `client.ex_trade(market, code, start, count)` | `list[ExTradeTick]` | 获取当日分笔成交 |
+| `client.ex_hist_trade(market, code, date, start, count)` | `list[ExTradeTick]` | 获取历史分笔成交 |
+| `client.ex_bars_range(market, code, date, date2)` | `list[ExRangeKline]` | 获取日期区间内的历史 K 线 |
 
 ## 实现说明
 
@@ -354,7 +355,7 @@ PATH="$HOME/go/bin:$PATH" PYTHON="$PWD/.venv/bin/python" scripts/build-wheel.sh
 
 ```bash
 docker build -f packaging/manylinux.Dockerfile -t tdx-py-manylinux .
-docker run --rm -e VERSION=0.1.0 -v "$PWD:/project" tdx-py-manylinux
+docker run --rm -e VERSION=0.1.2 -v "$PWD:/project" tdx-py-manylinux
 ```
 
 修复平台标签后的 wheel 位于 `build/package/wheelhouse/`。
@@ -376,6 +377,6 @@ Trusted Publisher 配置：
 发布新版本：
 
 ```bash
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.1.2
+git push origin v0.1.2
 ```

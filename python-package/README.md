@@ -28,6 +28,14 @@ try:
     page = client.get_kline(9, "sh600519", 0, 100)
     for item in page.list:
         print(item.time, item.open / 1000, item.close / 1000, item.volume)
+
+    # 结构化结果是强类型模型，不是 dict。
+    securities = client.get_code(api.EXCHANGE_SH, 0)
+    for security in securities.list:
+        print(security.code, security.name)
+
+    finance = client.get_finance_info(api.EXCHANGE_SH, "600519")
+    print(finance.code, finance.jing_li_run)
 finally:
     client.close()
 ```
@@ -51,9 +59,10 @@ K 线周期常用值：`0` 为 5 分钟、`1` 为 15 分钟、`2` 为 30 分钟�
 60 分钟、`5` 为周线、`6` 为月线、`7` 为 1 分钟、`9` 为日线、`10` 为季线、
 `11` 为年线。
 
-结构化结果直接返回 Python `dict/list`，字段名为 `snake_case`；K 线返回
-`KlinePage`，原始文件返回 `bytes`。连接失败、参数错误或请求失败时会抛出
-`RuntimeError`。全部公开方法、参数、返回值和示例请查看
+结构化结果返回带完整字段类型的 `dataclass` 模型，字段名为 `snake_case`；K 线返回
+`KlinePage`，原始文件返回 `bytes`。包内附带 `py.typed` 和类型声明，IDE 与 mypy
+可以直接检查参数、返回值和字段。连接失败、参数错误或请求失败时会抛出
+`RuntimeError`。全部公开方法、具体模型、参数、返回值和示例请查看
 [GitHub README](https://github.com/lyj0309/tdx-py#readme)。
 
 底层协议实现复用 [`injoyai/tdx`](https://github.com/injoyai/tdx)。
