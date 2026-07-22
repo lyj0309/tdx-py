@@ -14,6 +14,22 @@ def main() -> None:
     assert level.buy is True
     assert level.price == 123456
 
+    # Public methods accept ordinary Python sequences.
+    client = api.Client()
+    try:
+        client.get_quote(["sz000001", "sh600519"])
+    except RuntimeError as error:
+        assert "client is closed" in str(error)
+    else:
+        raise AssertionError("expected closed-client error")
+
+    try:
+        client.get_quote("sz000001")
+    except RuntimeError as error:
+        assert "client is closed" in str(error)
+    else:
+        raise AssertionError("expected closed-client error")
+
     try:
         api.dial("127.0.0.1:1", -1, False)
     except RuntimeError as error:

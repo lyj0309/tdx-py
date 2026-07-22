@@ -40,7 +40,7 @@ cd "$ROOT_DIR"
   -version "$VERSION" \
   -author lyj0309 \
   -url https://github.com/lyj0309/tdx-py \
-  -desc "Python bindings for injoyai/tdx" \
+  -desc "Python 通达信 SDK" \
   github.com/lyj0309/tdx-py/api
 
 cp "$ROOT_DIR/python-package/README.md" "$OUTPUT_DIR/README.md"

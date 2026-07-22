@@ -15,13 +15,13 @@ class BinaryDistribution(setuptools.Distribution):
 setuptools.setup(
     name="tdx-python",
     version=os.environ.get("TDX_PY_VERSION", "0.1.0"),
-    description="Python bindings for injoyai/tdx",
+    description="Python 通达信 SDK",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/lyj0309/tdx-py",
     project_urls={
-        "Source": "https://github.com/lyj0309/tdx-py",
-        "Go core": "https://github.com/injoyai/tdx",
+        "源代码": "https://github.com/lyj0309/tdx-py",
+        "Go 核心": "https://github.com/injoyai/tdx",
     },
     author="lyj0309",
     license="MIT",
