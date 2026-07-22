@@ -1,4 +1,4 @@
-# tdx_py
+# tdx-python
 
 Python bindings for the Go implementation in
 [`github.com/injoyai/tdx`](https://github.com/injoyai/tdx).

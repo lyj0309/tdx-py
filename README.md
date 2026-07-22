@@ -1,6 +1,6 @@
-# tdx-py
+# tdx-python
 
-`tdx-py` provides Python bindings for
+`tdx-python` provides Python bindings for
 [`github.com/injoyai/tdx`](https://github.com/injoyai/tdx). The protocol,
 networking, and market-data implementation remain in the upstream Go module;
 this repository contains only a Python-safe Go facade and the binding build.
@@ -18,7 +18,7 @@ Go dependency: github.com/injoyai/tdx v0.0.84
 ## Install
 
 ```bash
-pip install tdx-py
+pip install tdx-python
 ```
 
 ```python
@@ -61,7 +61,7 @@ no API token is stored in GitHub.
 
 Configure a PyPI pending trusted publisher with:
 
-- PyPI project: `tdx-py`
+- PyPI project: `tdx-python`
 - GitHub owner: `lyj0309`
 - Repository: `tdx-py`
 - Workflow: `release.yml`

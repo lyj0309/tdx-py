@@ -13,7 +13,7 @@ class BinaryDistribution(setuptools.Distribution):
 
 
 setuptools.setup(
-    name="tdx_py",
+    name="tdx-python",
     version=os.environ.get("TDX_PY_VERSION", "0.1.0"),
     description="Python bindings for injoyai/tdx",
     long_description=long_description,

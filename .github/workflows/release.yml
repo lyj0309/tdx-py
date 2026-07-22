@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/tdx-py
+      url: https://pypi.org/p/tdx-python
     permissions:
       id-token: write
     steps:

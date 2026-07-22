@@ -35,7 +35,7 @@ jobs:
       - name: Build and smoke-test wheel
         run: |
           VERSION=0.0.0.dev0 scripts/build-wheel.sh
-          wheel=(build/package/dist/tdx_py-0.0.0.dev0-*.whl)
+          wheel=(build/package/dist/tdx_python-0.0.0.dev0-*.whl)
           python -m venv build/test-env
           build/test-env/bin/python -m pip install --no-index "${wheel[0]}"
           build/test-env/bin/python scripts/smoke-test.py

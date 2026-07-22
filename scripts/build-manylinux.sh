@@ -9,7 +9,7 @@ PACKAGE_DIR=${OUTPUT_DIR:-"$ROOT_DIR/build/package"}
 export PYTHON VERSION
 OUTPUT_DIR="$PACKAGE_DIR" "$ROOT_DIR/scripts/build-wheel.sh"
 
-wheels=("$PACKAGE_DIR/dist/tdx_py-$VERSION-"*.whl)
+wheels=("$PACKAGE_DIR/dist/tdx_python-$VERSION-"*.whl)
 if [[ ${#wheels[@]} -ne 1 || ! -f "${wheels[0]}" ]]; then
   printf 'Expected exactly one wheel for version %s\n' "$VERSION" >&2
   exit 1
@@ -18,7 +18,7 @@ fi
 OUTPUT_DIR="$PACKAGE_DIR/wheelhouse" \
   "$ROOT_DIR/scripts/repair-wheel.sh" "${wheels[0]}" manylinux_2_28_x86_64
 
-repaired=("$PACKAGE_DIR/wheelhouse/tdx_py-$VERSION-"*.whl)
+repaired=("$PACKAGE_DIR/wheelhouse/tdx_python-$VERSION-"*.whl)
 if [[ ${#repaired[@]} -ne 1 || ! -f "${repaired[0]}" ]]; then
   printf 'Expected exactly one repaired wheel for version %s\n' "$VERSION" >&2
   exit 1
