@@ -7,6 +7,8 @@ require (
 	github.com/injoyai/tdx v0.0.84
 )
 
+replace github.com/injoyai/tdx => github.com/lyj0309/tdx v0.0.85
+
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/fatih/color v1.18.0 // indirect

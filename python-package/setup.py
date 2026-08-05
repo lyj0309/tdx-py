@@ -21,7 +21,7 @@ setuptools.setup(
     url="https://github.com/lyj0309/tdx-py",
     project_urls={
         "源代码": "https://github.com/lyj0309/tdx-py",
-        "Go 核心": "https://github.com/injoyai/tdx",
+        "Go 核心": "https://github.com/lyj0309/tdx",
     },
     author="lyj0309",
     license="MIT",

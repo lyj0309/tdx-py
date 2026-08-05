@@ -18,7 +18,8 @@ command -v "$GOPY" >/dev/null
 mkdir -p "$NATIVE_DIR"
 
 # The generated cgo bridge is its own module. It references this repository
-# locally, while this repository references github.com/injoyai/tdx normally.
+# locally. The generated module must repeat the fork replacement because Go
+# only applies replace directives from the main module.
 (
   cd "$NATIVE_DIR"
   if [[ ! -f go.mod ]]; then
@@ -28,6 +29,7 @@ mkdir -p "$NATIVE_DIR"
   go mod edit -require=github.com/go-python/gopy@v0.4.10
   go mod edit -require=github.com/lyj0309/tdx-py@v0.0.0
   go mod edit -replace="github.com/lyj0309/tdx-py=$ROOT_DIR"
+  go mod edit -replace="github.com/injoyai/tdx=github.com/lyj0309/tdx@v0.0.85"
 )
 
 cd "$ROOT_DIR"

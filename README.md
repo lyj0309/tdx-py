@@ -335,8 +335,9 @@ K 线周期：`api.KLINE_MINUTE`、`api.KLINE_5_MINUTE`、
 
 ## 实现说明
 
-SDK 底层复用 [`injoyai/tdx`](https://github.com/injoyai/tdx) 的 Go 实现，本仓库维护
-Python 接口层、绑定生成代码和发布流程，不复制其核心源码。
+SDK 底层复用 [`lyj0309/tdx`](https://github.com/lyj0309/tdx) 的 Go 实现，本仓库维护
+Python 接口层、绑定生成代码和发布流程，不复制其核心源码。Go 依赖固定到已测试的
+tag，并通过 `replace` 直接引用 fork。
 
 ## 本地开发
 
@@ -355,7 +356,7 @@ PATH="$HOME/go/bin:$PATH" PYTHON="$PWD/.venv/bin/python" scripts/build-wheel.sh
 
 ```bash
 docker build -f packaging/manylinux.Dockerfile -t tdx-py-manylinux .
-docker run --rm -e VERSION=0.1.3 -v "$PWD:/project" tdx-py-manylinux
+docker run --rm -e VERSION=0.1.4 -v "$PWD:/project" tdx-py-manylinux
 ```
 
 修复平台标签后的 wheel 位于 `build/package/wheelhouse/`。
@@ -377,6 +378,6 @@ Trusted Publisher 配置：
 发布新版本：
 
 ```bash
-git tag v0.1.3
-git push origin v0.1.3
+git tag v0.1.4
+git push origin v0.1.4
 ```

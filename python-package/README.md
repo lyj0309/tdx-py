@@ -65,4 +65,4 @@ K 线周期常用值：`0` 为 5 分钟、`1` 为 15 分钟、`2` 为 30 分钟�
 `RuntimeError`。全部公开方法、具体模型、参数、返回值和示例请查看
 [GitHub README](https://github.com/lyj0309/tdx-py#readme)。
 
-底层协议实现复用 [`injoyai/tdx`](https://github.com/injoyai/tdx)。
+底层协议实现复用 [`lyj0309/tdx`](https://github.com/lyj0309/tdx)。
