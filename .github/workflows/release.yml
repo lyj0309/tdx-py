@@ -114,5 +114,11 @@ jobs:
           merge-multiple: true
           path: dist
 
+      - name: Verify complete wheel set
+        run: |
+          wheels=(dist/*.whl)
+          test "${#wheels[@]}" -eq 12
+          printf '%s\n' "${wheels[@]}" | sort
+
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1

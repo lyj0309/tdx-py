@@ -357,7 +357,7 @@ PATH="$HOME/go/bin:$PATH" PYTHON="$PWD/.venv/bin/python" scripts/build-wheel.sh
 
 ```bash
 docker build -f packaging/manylinux.Dockerfile -t tdx-py-manylinux .
-docker run --rm -e VERSION=0.1.5 -v "$PWD:/project" tdx-py-manylinux
+docker run --rm -e VERSION=0.1.6 -v "$PWD:/project" tdx-py-manylinux
 ```
 
 修复平台标签后的 wheel 位于 `build/package/wheelhouse/`。
@@ -379,6 +379,6 @@ Trusted Publisher 配置：
 发布新版本：
 
 ```bash
-git tag v0.1.5
-git push origin v0.1.5
+git tag v0.1.6
+git push origin v0.1.6
 ```

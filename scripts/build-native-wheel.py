@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -88,6 +89,23 @@ def main() -> None:
     package_env = os.environ.copy()
     package_env["TDX_PY_VERSION"] = VERSION
     run(sys.executable, "setup.py", "bdist_wheel", cwd=OUTPUT_DIR, env=package_env)
+    if sys.platform == "darwin":
+        wheels = list((OUTPUT_DIR / "dist").glob(f"tdx_python-{VERSION}-*.whl"))
+        if len(wheels) != 1:
+            raise RuntimeError(f"expected one macOS wheel, found {len(wheels)}")
+        machine = platform.machine()
+        if machine not in ("arm64", "x86_64"):
+            raise RuntimeError(f"unsupported macOS architecture: {machine}")
+        run(
+            sys.executable,
+            "-m",
+            "wheel",
+            "tags",
+            f"--platform-tag=macosx_11_0_{machine}",
+            "--remove",
+            str(wheels[0]),
+            cwd=OUTPUT_DIR,
+        )
 
 
 if __name__ == "__main__":
