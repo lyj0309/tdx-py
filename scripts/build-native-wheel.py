@@ -53,6 +53,8 @@ def main() -> None:
         build_env.setdefault("GOPY_INCLUDE", sysconfig.get_path("include"))
         build_env.setdefault("GOPY_LIBDIR", str(Path(sys.base_prefix) / "libs"))
         build_env.setdefault("GOPY_PYLIB", f"python{sys.version_info.major}{sys.version_info.minor}")
+    elif sys.platform == "darwin":
+        build_env.setdefault("CC", str(ROOT_DIR / "scripts" / "clang-no-deprecated-ofast.sh"))
 
     gopy_args = [
         gopy,
