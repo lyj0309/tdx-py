@@ -45,13 +45,16 @@ def main() -> None:
 
     build_env = os.environ.copy()
     build_env.setdefault("CGO_ENABLED", "1")
-    build_env.setdefault("CGO_LDFLAGS_ALLOW", r"^(-Wl,.*|-fwrapv)$")
+    build_env.setdefault(
+        "CGO_LDFLAGS_ALLOW",
+        r"^(-Wl,.*|-fwrapv|-undefined|dynamic_lookup)$",
+    )
     if sys.platform == "win32":
         build_env.setdefault("GOPY_INCLUDE", sysconfig.get_path("include"))
         build_env.setdefault("GOPY_LIBDIR", str(Path(sys.base_prefix) / "libs"))
         build_env.setdefault("GOPY_PYLIB", f"python{sys.version_info.major}{sys.version_info.minor}")
 
-    run(
+    gopy_args = [
         gopy,
         "pkg",
         "-output",
@@ -60,7 +63,6 @@ def main() -> None:
         sys.executable,
         "-name",
         "tdx_py",
-        "-dynamic-link",
         "-rename",
         "-version",
         VERSION,
@@ -71,8 +73,10 @@ def main() -> None:
         "-desc",
         "Python 通达信 SDK",
         "github.com/lyj0309/tdx-py/api",
-        env=build_env,
-    )
+    ]
+    if sys.platform != "win32":
+        gopy_args.insert(gopy_args.index("-rename"), "-dynamic-link")
+    run(*gopy_args, env=build_env)
 
     shutil.copy2(ROOT_DIR / "python-package" / "README.md", OUTPUT_DIR / "README.md")
     shutil.copy2(ROOT_DIR / "python-package" / "setup.py", OUTPUT_DIR / "setup.py")
