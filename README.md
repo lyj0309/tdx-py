@@ -8,10 +8,11 @@
 当前发布包支持：
 
 - Python 3.12、3.13、3.14
-- Linux x86_64
-- `manylinux1`、`manylinux_2_5` 和 `manylinux_2_28`
+- Linux x86_64（`manylinux1`、`manylinux_2_5` 和 `manylinux_2_28`）
+- Windows x86_64
+- macOS x86_64 和 Apple Silicon（arm64）
 
-macOS、Windows、ARM64 和 Python 3.11 及更早版本暂未发布预编译包。
+Python 3.11 及更早版本暂未发布预编译包。
 
 ## 安装
 
@@ -356,7 +357,7 @@ PATH="$HOME/go/bin:$PATH" PYTHON="$PWD/.venv/bin/python" scripts/build-wheel.sh
 
 ```bash
 docker build -f packaging/manylinux.Dockerfile -t tdx-py-manylinux .
-docker run --rm -e VERSION=0.1.4 -v "$PWD:/project" tdx-py-manylinux
+docker run --rm -e VERSION=0.1.5 -v "$PWD:/project" tdx-py-manylinux
 ```
 
 修复平台标签后的 wheel 位于 `build/package/wheelhouse/`。
@@ -378,6 +379,6 @@ Trusted Publisher 配置：
 发布新版本：
 
 ```bash
-git tag v0.1.4
-git push origin v0.1.4
+git tag v0.1.5
+git push origin v0.1.5
 ```

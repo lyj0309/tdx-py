@@ -9,7 +9,8 @@
 pip install tdx-python
 ```
 
-当前预编译包支持 Python 3.12、3.13、3.14 和 Linux x86_64。
+当前预编译包支持 Python 3.12、3.13、3.14，以及 Linux x86_64、
+Windows x86_64、macOS x86_64 和 Apple Silicon（arm64）。
 
 ## 快速开始
 

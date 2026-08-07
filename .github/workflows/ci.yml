@@ -40,3 +40,49 @@ jobs:
           build/test-env/bin/python -m pip install --no-index "${wheel[0]}"
           build/test-env/bin/python scripts/smoke-test.py
           python -m mypy --strict --python-executable build/test-env/bin/python scripts/typecheck.py
+
+  native-wheel:
+    name: native-wheel (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x86_64
+            os: windows-2022
+          - platform: macos-arm64
+            os: macos-15
+          - platform: macos-x86_64
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.23.12
+          cache: true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        shell: bash
+        run: |
+          python -m pip install -r requirements-native.txt
+          go install github.com/go-python/gopy@v0.4.10
+          go install golang.org/x/tools/cmd/goimports@v0.16.0
+
+      - name: Build and smoke-test wheel
+        shell: bash
+        env:
+          VERSION: 0.0.0.dev0
+          GOFLAGS: -buildvcs=false
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          python scripts/build-native-wheel.py
+          wheels=(build/native/dist/tdx_python-0.0.0.dev0-*.whl)
+          test "${#wheels[@]}" -eq 1
+          python -m pip install --force-reinstall --no-index "${wheels[0]}"
+          python scripts/smoke-test.py
+          python -m twine check --strict "${wheels[0]}"

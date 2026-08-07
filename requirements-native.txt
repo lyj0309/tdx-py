@@ -1,0 +1,4 @@
+pybindgen==0.22.1
+setuptools
+twine==6.2.0
+wheel
