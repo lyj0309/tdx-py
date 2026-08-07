@@ -74,7 +74,7 @@ def main() -> None:
         "Python 通达信 SDK",
         "github.com/lyj0309/tdx-py/api",
     ]
-    if sys.platform != "win32":
+    if sys.platform not in ("win32", "darwin"):
         gopy_args.insert(gopy_args.index("-rename"), "-dynamic-link")
     run(*gopy_args, env=build_env)
 
